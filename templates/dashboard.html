@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · Market Pulse{% endblock %}
+
+{% block ticker %}
+{% set all_rows = rows_in + rows_us + rows_crypto %}
+{% if all_rows %}
+<div class="ticker-tape" aria-hidden="true">
+  <div class="ticker-tape__track">
+    {% for row in all_rows %}
+      {% if row.quote %}
+      <span class="ticker-tape__item {{ 'is-up' if row.quote.change_pct and row.quote.change_pct >= 0 else 'is-down' }}">
+        {{ row.item.display_symbol }}
+        <strong>{{ row.quote.price|money(row.quote.currency) }}</strong>
+        <em>{{ '%.2f'|format(row.quote.change_pct or 0) }}%</em>
+      </span>
+      {% endif %}
+    {% endfor %}
+    {% for row in all_rows %}
+      {% if row.quote %}
+      <span class="ticker-tape__item {{ 'is-up' if row.quote.change_pct and row.quote.change_pct >= 0 else 'is-down' }}">
+        {{ row.item.display_symbol }}
+        <strong>{{ row.quote.price|money(row.quote.currency) }}</strong>
+        <em>{{ '%.2f'|format(row.quote.change_pct or 0) }}%</em>
+      </span>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="page-head__eyebrow">Overview</p>
+    <h1 class="page-head__title">Your watchlist</h1>
+  </div>
+</header>
+
+<section class="add-asset" aria-label="Add an asset to your watchlist">
+  <div class="add-asset__tabs" role="tablist">
+    <button type="button" class="add-asset__tab is-active" data-market="in_stock">
+      <span class="flag-chip">IN</span> Indian Stocks
+    </button>
+    <button type="button" class="add-asset__tab" data-market="us_stock">
+      <span class="flag-chip">US</span> Foreign Stocks
+    </button>
+    <button type="button" class="add-asset__tab" data-market="crypto">
+      <span class="flag-chip">₿</span> Crypto
+    </button>
+  </div>
+  <div class="add-asset__search">
+    <input type="text" id="asset-search" placeholder="Search Reliance, TCS, Infosys…" autocomplete="off">
+    <div id="asset-search-results" class="search-results"></div>
+  </div>
+</section>
+
+{% macro watchlist_table(rows, empty_hint) %}
+  {% if rows %}
+  <table>
+    <thead>
+      <tr>
+        <th>Asset</th>
+        <th class="align-right">Price</th>
+        <th class="align-right">24h change</th>
+        <th class="align-right">Day range</th>
+        <th class="align-right"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>
+          <a href="{{ url_for('asset_detail', asset_type=row.item.asset_type, symbol=row.item.symbol) }}" class="asset-link">
+            <span class="asset-link__symbol">{{ row.item.display_symbol }}</span>
+            <span class="asset-link__name">{{ row.item.name }}</span>
+          </a>
+        </td>
+        {% if row.quote %}
+        <td class="align-right mono">{{ row.quote.price|money(row.quote.currency) }}</td>
+        <td class="align-right mono {{ 'text-up' if row.quote.change_pct and row.quote.change_pct >= 0 else 'text-down' }}">
+          {{ '+' if row.quote.change_pct and row.quote.change_pct >= 0 else '' }}{{ '%.2f'|format(row.quote.change_pct or 0) }}%
+        </td>
+        <td class="align-right mono text-muted">
+          {% if row.quote.day_low and row.quote.day_high %}
+            {{ row.quote.day_low|money(row.quote.currency) }} – {{ row.quote.day_high|money(row.quote.currency) }}
+          {% else %}—{% endif %}
+        </td>
+        {% else %}
+        <td class="align-right text-muted" colspan="3">Quote unavailable right now</td>
+        {% endif %}
+        <td class="align-right">
+          <form action="{{ url_for('remove_from_watchlist', item_id=row.item.id) }}" method="post">
+            <button type="submit" class="btn-icon" title="Remove from watchlist" aria-label="Remove {{ row.item.display_symbol }}">&times;</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="section-empty">{{ empty_hint }}</p>
+  {% endif %}
+{% endmacro %}
+
+{% if has_watchlist %}
+<section class="market-section">
+  <h2 class="market-section__heading"><span class="flag-chip">IN</span> Indian Stocks</h2>
+  <div class="watchlist-table">{{ watchlist_table(rows_in, "No Indian stocks added yet.") }}</div>
+</section>
+
+<section class="market-section">
+  <h2 class="market-section__heading"><span class="flag-chip">US</span> Foreign Stocks</h2>
+  <div class="watchlist-table">{{ watchlist_table(rows_us, "No foreign stocks added yet.") }}</div>
+</section>
+
+<section class="market-section">
+  <h2 class="market-section__heading"><span class="flag-chip">₿</span> Crypto</h2>
+  <div class="watchlist-table">{{ watchlist_table(rows_crypto, "No crypto added yet.") }}</div>
+</section>
+{% else %}
+<section class="empty-state">
+  <p class="empty-state__title">Your watchlist is empty.</p>
+  <p class="empty-state__body">Search above and add a stock or coin to start tracking it.</p>
+</section>
+{% endif %}
+
+<section class="trending">
+  <div class="trending__column">
+    <h2 class="trending__heading"><span class="flag-chip">IN</span> Popular Indian stocks</h2>
+    <div class="trending__grid">
+      {% for quote in trending_in %}
+      <a href="{{ url_for('asset_detail', asset_type='stock', symbol=quote.symbol) }}" class="trend-card">
+        <div class="trend-card__top">
+          <span class="trend-card__symbol">{{ quote.symbol.split('.')[0] }}</span>
+          <span class="trend-card__badge {{ 'is-up' if quote.change_pct and quote.change_pct >= 0 else 'is-down' }}">
+            {{ '%.1f'|format(quote.change_pct or 0) }}%
+          </span>
+        </div>
+        <p class="trend-card__name">{{ quote.name }}</p>
+        <p class="trend-card__price mono">{{ quote.price|money(quote.currency) }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="trending__column">
+    <h2 class="trending__heading"><span class="flag-chip">US</span> Popular foreign stocks</h2>
+    <div class="trending__grid">
+      {% for quote in trending_us %}
+      <a href="{{ url_for('asset_detail', asset_type='stock', symbol=quote.symbol) }}" class="trend-card">
+        <div class="trend-card__top">
+          <span class="trend-card__symbol">{{ quote.symbol }}</span>
+          <span class="trend-card__badge {{ 'is-up' if quote.change_pct and quote.change_pct >= 0 else 'is-down' }}">
+            {{ '%.1f'|format(quote.change_pct or 0) }}%
+          </span>
+        </div>
+        <p class="trend-card__name">{{ quote.name }}</p>
+        <p class="trend-card__price mono">{{ quote.price|money(quote.currency) }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="trending__column">
+    <h2 class="trending__heading"><span class="flag-chip">₿</span> Popular crypto</h2>
+    <div class="trending__grid">
+      {% for quote in trending_crypto %}
+      <a href="{{ url_for('asset_detail', asset_type='crypto', symbol=quote.id) }}" class="trend-card">
+        <div class="trend-card__top">
+          <span class="trend-card__symbol">{{ quote.symbol }}</span>
+          <span class="trend-card__badge {{ 'is-up' if quote.change_pct and quote.change_pct >= 0 else 'is-down' }}">
+            {{ '%.1f'|format(quote.change_pct or 0) }}%
+          </span>
+        </div>
+        <p class="trend-card__name">{{ quote.name }}</p>
+        <p class="trend-card__price mono">{{ quote.price|money(quote.currency) }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Market Pulse{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="url(#mpGrad)"/>
+            <path d="M10 34 H22 L27 22 L33 44 L38 30 L42 34 H54"
+                  fill="none" stroke="#0B0E14" stroke-width="4"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="54" cy="34" r="3.6" fill="#0B0E14"/>
+            <defs>
+              <linearGradient id="mpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F2C869"/>
+                <stop offset="100%" stop-color="#C4922E"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-name">Market&nbsp;Pulse</span>
+      </div>
+      <nav class="side-nav">
+        <a href="{{ url_for('dashboard') }}" class="side-nav__item {{ 'is-active' if request.endpoint == 'dashboard' else '' }}">
+          <span class="side-nav__glyph">&#9673;</span> Dashboard
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <p>Data via Yahoo&nbsp;Finance &amp; CoinGecko</p>
+        <p class="sidebar-footer__muted">Delayed up to 15 min</p>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      {% block ticker %}{% endblock %}
+
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

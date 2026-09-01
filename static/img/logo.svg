@@ -1,0 +1,13 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F2C869"/>
+      <stop offset="100%" stop-color="#C4922E"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#mpGrad)"/>
+  <path d="M10 34 H22 L27 22 L33 44 L38 30 L42 34 H54"
+        fill="none" stroke="#0B0E14" stroke-width="3.4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="54" cy="34" r="3.4" fill="#0B0E14"/>
+</svg>

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quote.symbol }} · Market Pulse{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('dashboard') }}" class="back-link">&larr; Back to dashboard</a>
+
+<header class="asset-head">
+  <div>
+    {% if quote.image %}<img src="{{ quote.image }}" alt="" class="asset-head__logo">{% endif %}
+    <div>
+      <p class="page-head__eyebrow">{{ 'Cryptocurrency' if asset_type == 'crypto' else 'Equity' }}</p>
+      <h1 class="page-head__title">{{ quote.name }} <span class="text-muted">({{ quote.symbol }})</span></h1>
+    </div>
+  </div>
+
+  <form action="{{ url_for('add_to_watchlist') }}" method="post">
+    <input type="hidden" name="market" value="{{ market }}">
+    <input type="hidden" name="symbol" value="{{ quote.id if asset_type == 'crypto' else quote.symbol }}">
+    <input type="hidden" name="display_symbol" value="{{ quote.symbol.split('.')[0] if market == 'in_stock' else quote.symbol }}">
+    <input type="hidden" name="name" value="{{ quote.name }}">
+    <button type="submit" class="btn-primary" {{ 'disabled' if is_watched else '' }}>
+      {{ 'On watchlist' if is_watched else '+ Add to watchlist' }}
+    </button>
+  </form>
+</header>
+
+<section class="price-block">
+  <p class="price-block__price mono">{{ quote.price|money(quote.currency) }}</p>
+  {% if quote.change_pct is not none %}
+  <p class="price-block__change {{ 'text-up' if quote.change_pct >= 0 else 'text-down' }}">
+    {{ '+' if quote.change_pct >= 0 else '' }}{{ quote.change|money(quote.currency) }} ({{ '%.2f'|format(quote.change_pct) }}%) today
+  </p>
+  {% endif %}
+</section>
+
+<section class="chart-card">
+  <div class="chart-card__ranges" role="tablist">
+    {% if asset_type == 'crypto' %}
+      <button type="button" class="range-btn" data-range="1d">1D</button>
+      <button type="button" class="range-btn" data-range="5d">5D</button>
+      <button type="button" class="range-btn is-active" data-range="1mo">1M</button>
+      <button type="button" class="range-btn" data-range="3mo">3M</button>
+      <button type="button" class="range-btn" data-range="1y">1Y</button>
+    {% else %}
+      <button type="button" class="range-btn" data-range="5d">5D</button>
+      <button type="button" class="range-btn is-active" data-range="1mo">1M</button>
+      <button type="button" class="range-btn" data-range="6mo">6M</button>
+      <button type="button" class="range-btn" data-range="1y">1Y</button>
+      <button type="button" class="range-btn" data-range="5y">5Y</button>
+    {% endif %}
+  </div>
+  <canvas id="price-chart" height="110"></canvas>
+</section>
+
+<section class="stats-grid">
+  <div class="stat-tile">
+    <p class="stat-tile__label">Day range</p>
+    <p class="stat-tile__value mono">
+      {% if quote.day_low and quote.day_high %}{{ quote.day_low|money(quote.currency) }} – {{ quote.day_high|money(quote.currency) }}{% else %}—{% endif %}
+    </p>
+  </div>
+  {% if asset_type == 'stock' %}
+  <div class="stat-tile">
+    <p class="stat-tile__label">Previous close</p>
+    <p class="stat-tile__value mono">{{ quote.previous_close|money(quote.currency) if quote.previous_close else '—' }}</p>
+  </div>
+  {% endif %}
+  <div class="stat-tile">
+    <p class="stat-tile__label">Volume</p>
+    <p class="stat-tile__value mono">{{ quote.volume|compact if quote.volume else '—' }}</p>
+  </div>
+  <div class="stat-tile">
+    <p class="stat-tile__label">Market cap</p>
+    <p class="stat-tile__value mono">{{ quote.market_cap|compact_money(quote.currency) if quote.market_cap else '—' }}</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.__ASSET__ = {
+    assetType: {{ asset_type|tojson }},
+    symbol: {{ (quote.id if asset_type == 'crypto' else quote.symbol)|tojson }},
+    history: {{ history|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/chart-detail.js') }}"></script>
+{% endblock %}

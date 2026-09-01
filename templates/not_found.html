@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Not found · Market Pulse{% endblock %}
+
+{% block content %}
+<section class="empty-state">
+  <p class="empty-state__title">
+    {% if symbol %}We couldn't find a quote for "{{ symbol }}".{% else %}Page not found.{% endif %}
+  </p>
+  <p class="empty-state__body">Double check the symbol, or head back and search again.</p>
+  <a href="{{ url_for('dashboard') }}" class="btn-primary">Back to dashboard</a>
+</section>
+{% endblock %}
